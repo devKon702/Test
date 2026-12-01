@@ -1,4 +1,4 @@
-import { useReducer, useState } from "react";
+import { useReducer } from "react";
 import Board from "./components/Board";
 import Timer from "./components/Timer";
 import Constructor from "./components/Constructor";
@@ -11,6 +11,7 @@ type GameState = {
   steps: number;
   positions: number[];
   timeSecs: number;
+  history: { id: number; steps: number; timeSecs: number }[];
 };
 
 type ActionType = "right" | "left" | "up" | "down" | "next" | "countTime";
@@ -49,6 +50,11 @@ function reducer(state: GameState, action: ActionType): GameState {
         state.positions = shuffle(state.positions, 100);
       } else if (state.state == "playing") {
         state.state = "pause";
+        state.history.push({
+          id: state.history.length + 1,
+          steps: state.steps,
+          timeSecs: state.timeSecs,
+        });
       }
       break;
   }
@@ -67,6 +73,11 @@ function reducer(state: GameState, action: ActionType): GameState {
         positionsStr == "1,2,3,4,5,6,7,8,9,10,11,0"
       ) {
         state.state = "finish";
+        state.history.push({
+          id: state.history.length + 1,
+          steps: state.steps,
+          timeSecs: state.timeSecs,
+        });
       }
     }
   }
@@ -80,10 +91,8 @@ function App() {
     state: "start",
     steps: 0,
     timeSecs: 0,
+    history: [],
   });
-  const [history] = useState<{ id: number; steps: number; timeSecs: number }[]>(
-    [],
-  );
   useInterval(
     () => {
       dispatch("countTime");
@@ -139,7 +148,7 @@ function App() {
             <Constructor />
           </div>
         </section>
-        <HistoryTable history={history} />
+        <HistoryTable history={gameState.history} />
       </div>
     </div>
   );
